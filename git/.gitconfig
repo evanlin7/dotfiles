@@ -1,0 +1,30 @@
+[user]
+  name = Evan Lin
+  email = evanlin7@users.noreply.github.com
+  
+[core]
+	editor = vim
+	excludesfile = ~/.gitignore_global
+	pager = less -FRX
+
+[init]
+	defaultBranch = main
+
+[push]
+	default = simple
+
+[fetch]
+	prune = true
+
+[rebase]
+	autoStash = true
+
+[rerere]
+	enabled = true
+
+[color]
+	ui = auto
+
+[include]
+	path = ~/.gitconfig.local
+
