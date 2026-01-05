@@ -1,7 +1,7 @@
 [user]
   name = Evan Lin
-  email = evanlin7@users.noreply.github.com
-  
+  email = evan.codespace@gmail.com
+
 [core]
 	editor = vim
 	excludesfile = ~/.gitignore_global
@@ -24,7 +24,4 @@
 
 [color]
 	ui = auto
-
-[include]
-	path = ~/.gitconfig.local
 
