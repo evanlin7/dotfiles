@@ -21,6 +21,46 @@ backup_and_link_file() {
   ln -s "$src" "$dest"
 }
 
+ensure_git_identity() {
+  local git_local_file="$HOME/.gitconfig.local"
+
+  if ! command -v git >/dev/null 2>&1; then
+    return 0
+  fi
+
+  if [ ! -f "$git_local_file" ]; then
+    return 0
+  fi
+
+  local system_user
+  system_user="${USER:-$(id -un)}"
+
+  local current_name
+  current_name="$(git config --file "$git_local_file" user.name || true)"
+  if [ -z "$current_name" ]; then
+    git config --file "$git_local_file" user.name "$system_user"
+  fi
+
+  local current_email
+  current_email="$(git config --file "$git_local_file" user.email || true)"
+  if [ -z "$current_email" ]; then
+    git config --file "$git_local_file" user.email "${system_user}@users.noreply.github.com"
+  fi
+}
+
+link_git_identities() {
+  local identities_dir="$HOME/.gitconfig-identities"
+  mkdir -p "$identities_dir"
+
+  if [ -f "$REPO_DIR/git/.gitconfig-identities/.github.gitconfig" ]; then
+    backup_and_link_file "$REPO_DIR/git/.gitconfig-identities/.github.gitconfig" "$identities_dir/.github.gitconfig"
+  fi
+
+  if [ -f "$REPO_DIR/git/.gitconfig-identities/.bytedance.gitconfig" ]; then
+    backup_and_link_file "$REPO_DIR/git/.gitconfig-identities/.bytedance.gitconfig" "$identities_dir/.bytedance.gitconfig"
+  fi
+}
+
 echo "📂   directory: $REPO_DIR"
 
 # 1. Install Oh My Zsh if not present
@@ -42,7 +82,7 @@ fi
 
 AUTOSUGGEST_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
 if [ ! -d "$AUTOSUGGEST_DIR" ]; then
-  echo "� Installing zsh-autosuggestions..."
+  echo "🚀 Installing zsh-autosuggestions..."
   git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "$AUTOSUGGEST_DIR"
 else
   echo "✅ zsh-autosuggestions is already installed."
@@ -88,23 +128,37 @@ for file in "$REPO_DIR/zsh"/*.zsh; do
     echo "   Linked $filename"
 done
 
+# 5. git config
+# Link .gitconfig and .gitignore_global
 if [ -f "$REPO_DIR/git/.gitconfig" ]; then
   echo "🔗 Linking .gitconfig..."
   backup_and_link_file "$REPO_DIR/git/.gitconfig" "$HOME/.gitconfig"
-
-  if [ ! -f "$HOME/.gitconfig.local" ]; then
-    cat > "$HOME/.gitconfig.local" <<'EOF'
-[user]
-	name =
-	email =
-EOF
-  fi
 fi
 
 if [ -f "$REPO_DIR/git/.gitignore_global" ]; then
   echo "🔗 Linking .gitignore_global..."
   backup_and_link_file "$REPO_DIR/git/.gitignore_global" "$HOME/.gitignore_global"
 fi
+
+# Ensure local git identity exists and is populated (so commits work everywhere)
+if [ ! -f "$HOME/.gitconfig.local" ]; then
+  cat > "$HOME/.gitconfig.local" <<'EOF'
+[user]
+	name =
+	email =
+EOF
+fi
+
+ensure_git_identity
+link_git_identities
+
+# 检查github的 SSH Key
+if [[ ! -f ~/.ssh/id_ed25519_github ]]; then
+  echo "[dotfiles] Please generate GitHub SSH key:"
+  echo "ssh-keygen -t ed25519 -C 'evan.codespace@gmail.com' -f ~/.ssh/id_ed25519_github"
+  echo "Add the public key to your GitHub account: https://github.com/settings/keys"
+fi
+
 
 if [ -f "$REPO_DIR/ssh/config" ]; then
   mkdir -p "$HOME/.ssh"
@@ -117,14 +171,12 @@ if [ -f "$REPO_DIR/ssh/config" ]; then
   chmod 700 "$HOME/.ssh/config.d"
 
   if [ -f "$REPO_DIR/ssh/config.d/00-base.conf" ]; then
-    if [ -f "$HOME/.ssh/config.d/00-base.conf" ] || [ -L "$HOME/.ssh/config.d/00-base.conf" ]; then
-      mv "$HOME/.ssh/config.d/00-base.conf" "$BACKUP_DIR/00-base.conf"
-    fi
-    ln -s "$REPO_DIR/ssh/config.d/00-base.conf" "$HOME/.ssh/config.d/00-base.conf"
+    echo "🔗 Linking ~/.ssh/config.d/00-base.conf..."
+    backup_and_link_file "$REPO_DIR/ssh/config.d/00-base.conf" "$HOME/.ssh/config.d/00-base.conf"
   fi
 fi
 
-# 5. Done
+# 6. Done
 echo ""
 echo "🎉 Zsh configuration installed successfully!"
 echo "ℹ️  Existing configurations were backed up to $BACKUP_DIR"

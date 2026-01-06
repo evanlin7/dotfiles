@@ -1,0 +1,11 @@
+[user]
+    email = yinsanwen@bytedance.com
+    name = yinsanwen
+[url "gitr"]
+    insteadOf = git://git.byted.org/
+[credential "https://code.byted.org"]
+    username = yinsanwen
+[url "ssh://yinsanwen@git.byted.org:29418"]
+    insteadOf = https://git.byted.org
+[url "git@code.byted.org:"]
+    insteadOf = https://code.byted.org/

@@ -76,12 +76,21 @@ source ~/.zshrc
 
 `zsh/.zshrc` 会在最后尝试加载 `~/.zshrc.local`，用于每台机器的 PATH、代理、工作区目录等差异化配置。
 
-### Git：共享 + 本机身份
+### Git：共享 + 本机身份（按仓库地址自动切换）
 
 - 共享配置（进仓库）
   - `git/.gitconfig`, `git/.gitignore_global`
 - 本机配置（不进仓库）
   - `~/.gitconfig.local`
+  - `~/.gitconfig-identities/github.gitconfig`
+  - `~/.gitconfig-identities/bytedance.gitconfig`
+
+仓库内的 `git/.gitconfig` 会：
+
+- 通过 `~/.gitconfig.local` 提供兜底身份（避免首次 commit 报错）
+- 通过 `includeIf (hasconfig:remote.*.url:...)` 根据 remote URL 自动选择 GitHub/公司身份
+
+其中 `~/.gitconfig-identities/*.gitconfig` 由安装脚本在本机生成默认值，你可以手动改成真实用户名/邮箱。
 
 仓库内的 `git/.gitconfig` 通过：
 
