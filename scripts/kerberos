@@ -1,0 +1,39 @@
+USER_NAME=yinsanwen && mkdir -p ~/Library/LaunchAgents && cat > ~/Library/LaunchAgents/com.user.auto-kerberos.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.user.auto-kerberos</string>
+ 
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>while ! ping -c1 code.byted.org > dev/null 2>&1; do sleep 5; done && printf "\n[%s] Running kinit...\n" "$(date)" >> /tmp/auto-kerberos.log && kinit -l1d -r7d ${USER_NAME} >> /tmp/auto-kerberos.log 2>> /tmp/auto-kerberos.err && klist >> /tmp/auto-kerberos.log 2>> /tmp/auto-kerberos.err</string>
+  </array>
+ 
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>0</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+ 
+  <key>RunAtLoad</key>
+  <true/>
+ 
+  <key>StandardOutPath</key>
+  <string>/tmp/auto-kerberos.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/auto-kerberos.err</string>
+</dict>
+</plist>
+EOF
+launchctl unload ~/Library/LaunchAgents/com.user.auto-kerberos.plist 2>/dev/null; launchctl load ~/Library/LaunchAgents/com.user.auto-kerberos.plist
+    
+
+/usr/bin/kinit --keychain yinsanwen@BYTEDANCE.COM
+# 这样后续每次只需要输入kinit <你的用户名>@BYTEDANCE.COM，就可以完成认证，不用每次都输密码

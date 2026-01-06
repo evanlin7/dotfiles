@@ -174,6 +174,11 @@ if [ -f "$REPO_DIR/ssh/config" ]; then
     echo "🔗 Linking ~/.ssh/config.d/00-base.conf..."
     backup_and_link_file "$REPO_DIR/ssh/config.d/00-base.conf" "$HOME/.ssh/config.d/00-base.conf"
   fi
+
+  if [ -f "$REPO_DIR/ssh/config.d/10-work.conf" ]; then
+    echo "🔗 Linking ~/.ssh/config.d/10-work.conf..."
+    backup_and_link_file "$REPO_DIR/ssh/config.d/10-work.conf" "$HOME/.ssh/config.d/10-work.conf"
+  fi
 fi
 
 # 6. Done

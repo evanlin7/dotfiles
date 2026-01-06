@@ -8,3 +8,7 @@ Host 10.*
     StrictHostKeyChecking no
     GSSAPIAuthentication yes
     GSSAPIDelegateCredentials no
+
+  Host 10.37.26.127
+    HostName 10.37.26.127
+    User yinsanwen
